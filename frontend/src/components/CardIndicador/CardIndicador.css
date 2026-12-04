@@ -64,6 +64,10 @@
   color: var(--color-danger);
 }
 
+.card-indicador__variation--neutral {
+  color: var(--color-text-secondary);
+}
+
 .card-indicador__variation--unavailable {
   color: var(--color-text-muted);
 }
