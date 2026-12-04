@@ -9,6 +9,12 @@ function formatPeriodo(periodo) {
   return `${periodo.ano}/${periodo.semestre}`
 }
 
+const CLASSES_DIRECAO = {
+  positiva: 'card-indicador__variation--positive',
+  negativa: 'card-indicador__variation--negative',
+  neutra: 'card-indicador__variation--neutral',
+}
+
 function CardIndicador({
   name,
   value,
@@ -17,7 +23,10 @@ function CardIndicador({
   variation,
 }) {
   const hasVariation = variation !== null && variation !== undefined
-  const isPositive = hasVariation && variation >= 0
+  // Sem mudança não é alta nem queda: fica sem seta e na cor neutra.
+  const direcao = !hasVariation || variation === 0
+    ? 'neutra'
+    : variation > 0 ? 'positiva' : 'negativa'
   const { principal, rotulo } = separarValor(value, unit)
 
   return (
@@ -47,15 +56,13 @@ function CardIndicador({
 
       {hasVariation ? (
         <div
-          className={`card-indicador__variation ${
-            isPositive
-              ? 'card-indicador__variation--positive'
-              : 'card-indicador__variation--negative'
-          }`}
+          className={`card-indicador__variation ${CLASSES_DIRECAO[direcao]}`}
         >
-          <span aria-hidden="true">
-            {isPositive ? '↑' : '↓'}
-          </span>
+          {direcao !== 'neutra' && (
+            <span aria-hidden="true">
+              {direcao === 'positiva' ? '↑' : '↓'}
+            </span>
+          )}
 
           <strong>
             {Math.abs(variation).toLocaleString('pt-BR', { maximumFractionDigits: 1 })}%
