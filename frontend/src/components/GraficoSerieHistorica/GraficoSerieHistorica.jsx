@@ -287,24 +287,26 @@ function GraficoSerieHistorica({
             </ComposedChart>
           </ResponsiveContainer>
 
-          {/* O gráfico em texto, para quem não enxerga a linha (WCAG 1.1.1). */}
-          <table className="sr-only">
-            <caption>{`Dados do gráfico: ${tituloGrafico}`}</caption>
-            <thead>
-              <tr>
-                <th scope="col">Período</th>
-                <th scope="col">Valor</th>
-              </tr>
-            </thead>
-            <tbody>
-              {dados.map((ponto) => (
-                <tr key={ponto.periodo}>
-                  <th scope="row">{ponto.periodo}</th>
-                  <td>{formatarValor(ponto.valor, ponto.unidade)}</td>
+          {/* Dados para leitor de tela (WCAG 1.1.1). O contêiner recorta a largura mínima da tabela. */}
+          <div className="sr-only">
+            <table>
+              <caption>{`Dados do gráfico: ${tituloGrafico}`}</caption>
+              <thead>
+                <tr>
+                  <th scope="col">Período</th>
+                  <th scope="col">Valor</th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
+              </thead>
+              <tbody>
+                {dados.map((ponto) => (
+                  <tr key={ponto.periodo}>
+                    <th scope="row">{ponto.periodo}</th>
+                    <td>{formatarValor(ponto.valor, ponto.unidade)}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
         </div>
       )}
     </section>
