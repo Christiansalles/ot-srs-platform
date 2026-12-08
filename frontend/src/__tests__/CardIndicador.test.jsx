@@ -66,6 +66,25 @@ describe('CardIndicador', () => {
     expect(screen.getByText('5%')).toBeInTheDocument()
   })
 
+  it.each([0, -0])('não mostra seta nem cor de alta quando a variação é %s', (variation) => {
+    render(
+      <CardIndicador
+        name="Número de leitos"
+        value="350"
+        unit="leitos"
+        periodo="2026/1"
+        variation={variation}
+      />,
+    )
+
+    const variacao = screen.getByText('vs. período anterior').parentElement
+    expect(variacao).toHaveTextContent('0%')
+    expect(variacao).toHaveClass('card-indicador__variation--neutral')
+    expect(variacao).not.toHaveClass('card-indicador__variation--positive')
+    expect(screen.queryByText('↑')).not.toBeInTheDocument()
+    expect(screen.queryByText('↓')).not.toBeInTheDocument()
+  })
+
   it('renderiza o período do indicador', () => {
     render(
       <CardIndicador

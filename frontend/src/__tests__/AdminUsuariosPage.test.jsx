@@ -61,7 +61,7 @@ describe('tela de usuários', () => {
       nome: 'Nova Editora', email: 'NOVA@EXAMPLE.COM', senha: 'senha-inicial', perfil: 'editor',
     }));
     expect(await screen.findByText('Usuário Nova Editora criado com sucesso.')).toBeInTheDocument();
-    expect(screen.getByRole('status')).toHaveFocus();
+    await waitFor(() => expect(screen.getByRole('status')).toHaveFocus());
     expect(within(screen.getByRole('table')).getByText('nova@example.com')).toBeInTheDocument();
     expect(screen.getByRole('textbox', { name: 'Nome' })).toHaveValue('');
   });
@@ -73,7 +73,7 @@ describe('tela de usuários', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Criar usuário' }));
 
     expect(await screen.findByRole('alert')).toHaveTextContent('Já existe um usuário com este e-mail');
-    expect(screen.getByRole('alert')).toHaveFocus();
+    await waitFor(() => expect(screen.getByRole('alert')).toHaveFocus());
     expect(screen.getByRole('textbox', { name: 'Nome' })).toHaveValue('Nova Editora');
     expect(screen.getByRole('textbox', { name: 'E-mail' })).toHaveValue('nova@example.com');
     expect(screen.getByLabelText('Senha inicial')).toHaveValue('senha-inicial');
@@ -116,14 +116,16 @@ describe('tela de usuários', () => {
     fireEvent.change(screen.getByRole('combobox', { name: 'Novo perfil' }), { target: { value: 'administrador' } });
     fireEvent.click(screen.getByRole('button', { name: 'Salvar perfil' }));
     await waitFor(() => expect(atualizarUsuario).toHaveBeenCalledWith(2, { perfil: 'administrador' }));
-    expect(await screen.findByText('Perfil de Editor atualizado com sucesso.')).toHaveFocus();
+    const sucessoPerfil = await screen.findByText('Perfil de Editor atualizado com sucesso.');
+    await waitFor(() => expect(sucessoPerfil).toHaveFocus());
 
     fireEvent.click(screen.getByRole('button', { name: 'Redefinir senha de Editor' }));
     expect(screen.getByLabelText('Nova senha')).toHaveFocus();
     fireEvent.change(screen.getByLabelText('Nova senha'), { target: { value: 'nova-senha-segura' } });
     fireEvent.click(screen.getByRole('button', { name: 'Salvar nova senha' }));
     await waitFor(() => expect(atualizarUsuario).toHaveBeenCalledWith(2, { senha: 'nova-senha-segura' }));
-    expect(await screen.findByText('Senha de Editor redefinida com sucesso.')).toHaveFocus();
+    const sucessoSenha = await screen.findByText('Senha de Editor redefinida com sucesso.');
+    await waitFor(() => expect(sucessoSenha).toHaveFocus());
     expect(screen.queryByText('nova-senha-segura')).not.toBeInTheDocument();
   });
 
@@ -139,7 +141,7 @@ describe('tela de usuários', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Salvar perfil' }));
 
     const erro = await screen.findByRole('alert');
-    expect(erro).toHaveFocus();
+    await waitFor(() => expect(erro).toHaveFocus());
     expect(perfil).toHaveValue('editor');
     fireEvent.click(screen.getByRole('button', { name: 'Cancelar' }));
     expect(screen.queryByRole('combobox', { name: 'Novo perfil' })).not.toBeInTheDocument();
@@ -159,13 +161,13 @@ describe('tela de usuários', () => {
 
     const erro = await within(cartao).findByRole('alert');
     expect(erro).toHaveTextContent('Você não pode desativar nem rebaixar o próprio usuário');
-    expect(erro).toHaveFocus();
+    await waitFor(() => expect(erro).toHaveFocus());
     expect(within(cartao).getByLabelText('Novo perfil')).toHaveValue('editor');
 
     fireEvent.change(within(cartao).getByLabelText('Novo perfil'), { target: { value: 'administrador' } });
     fireEvent.click(within(cartao).getByRole('button', { name: 'Salvar perfil' }));
     const sucesso = await screen.findByText('Perfil de Administrador atualizado com sucesso.');
-    expect(sucesso).toHaveFocus();
+    await waitFor(() => expect(sucesso).toHaveFocus());
     expect(screen.queryByRole('region', { name: 'Alterar perfil de Administrador' })).not.toBeInTheDocument();
   });
 
