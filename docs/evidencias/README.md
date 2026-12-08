@@ -75,3 +75,4 @@ As pastas antigas `issue-<N>` foram nomeadas pela issue; as novas usam sempre o 
 |---|---|---|---|---|
 | [pr-346](pr-346/README.md) | #346 | #328 | Fase 2 | Página do Cadastur e da FNRH Digital, com a fonte oficial de cada trecho, o bloco na Home e o link no rodapé, em 390 e 1280 px |
 | [pr-349](pr-349/README.md) | #349 | #348 | Manutenção | Card de indicador com variação de 0%: antes com seta e cor de alta, depois neutro, em 375 e 1280 px |
+| [pr-350](pr-350/README.md) | #350 | #344 | E18 | Rolagem horizontal do Dashboard antes e depois, com mock na reprodução e API real na correção, em 390 e 1280 px |
