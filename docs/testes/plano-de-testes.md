@@ -24,6 +24,8 @@ Cada pessoa revisa os casos da própria área (coluna "Revisa os casos" do [rod�
 
 **Integração, #245 (15/11):** com todos os PRs do M7 na `develop` (`230fa3d`), o E2E do job `compose` passou inteiro: 114 casos, nenhuma falha, nenhum `test.fixme` e 14 pulados por tamanho de tela, cada um com o motivo no `test.skip`. Os roteiros manuais com a API real (cadastrar, duplicada, publicar, ver no dashboard, despublicar; subir PDF, publicar, baixar; criar um editor, entrar, desativar) passaram sem bug novo. Veja o [registro da integração](integracao-m7.md).
 
+**Integração do M8, #334 (09/12):** com as correções do M8 na `develop` (`db500c8`), o E2E do job `compose` passou inteiro: 119 casos, nenhuma falha, nenhum `test.fixme` e 19 pulados por tamanho de tela (os cinco novos são o teste do Dashboard no celular da #344, em cinco larguras). Os mesmos roteiros manuais do M7, com a API real, passaram sem bug novo, e a página do Cadastur e da FNRH foi conferida à mão. Veja o [registro da integração do M8](integracao-m8.md).
+
 O que cada nível **não** faz:
 
 - Teste de unidade e de API não abre o navegador. Se o bug só aparece na tela, ele vira caso E2E.
