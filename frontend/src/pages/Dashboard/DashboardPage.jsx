@@ -133,10 +133,13 @@ function DashboardPage() {
           return
         }
 
+        const indicadoresPorId = new Map(indicadores.map((indicador) => [indicador.id, indicador]))
+        const seriesHistoricas = cards.map((card) => indicadoresPorId.get(card.id)).filter(Boolean)
+
         setEstado({
           status: 'ready',
           cards,
-          indicadores,
+          seriesHistoricas,
           atualizadoEm: formatarData(atualizacao?.atualizado_em),
           distribuicao: montarDistribuicao(indicadores),
           ano: periodoMaisRecente(indicadores)?.ano,
@@ -155,7 +158,7 @@ function DashboardPage() {
     }
   }, [setorFiltro, anoFiltro, semestreFiltro])
 
-  const { status, cards, indicadores, atualizadoEm, distribuicao, ano, comparativoAnual } = estado
+  const { status, cards, seriesHistoricas, atualizadoEm, distribuicao, ano, comparativoAnual } = estado
 
   return (
     <div className="dashboard">
@@ -214,17 +217,15 @@ function DashboardPage() {
               ))}
             </section>
 
-            {indicadores && (
-              <section
-                className="dashboard__chart"
-                aria-label="Gráfico de série histórica"
-              >
-                <GraficoSerieHistorica
-                  indicadores={indicadores}
-                  subtitulo="Série histórica observada no município"
-                />
-              </section>
-            )}
+            <section
+              className="dashboard__chart"
+              aria-label="Gráfico de série histórica"
+            >
+              <GraficoSerieHistorica
+                indicadores={seriesHistoricas}
+                subtitulo="Série histórica observada no município"
+              />
+            </section>
             <div className="dashboard__graficos">
               <GraficoDistribuicaoSetor
                 dados={distribuicao}

@@ -3,7 +3,8 @@ import { cloneElement } from 'react'
 import { describe, expect, it, vi } from 'vitest'
 
 import GraficoSerieHistorica from '../components/GraficoSerieHistorica/GraficoSerieHistorica'
-import { INDICADORES } from '../config/indicadores'
+import { ORDEM_DASHBOARD } from '../config/indicadores'
+import { mockIndicadores } from '../mocks/dados'
 
 // No ambiente de testes o ResponsiveContainer não tem largura e o gráfico
 // não é desenhado. Aqui ele é trocado por um container de tamanho fixo.
@@ -20,45 +21,10 @@ vi.mock('recharts', async (importOriginal) => {
 // O texto do gráfico se repete na tabela de dados para o leitor de tela; aqui interessa o desenho.
 const FORA_DA_TABELA = { ignore: 'script, style, table *' }
 
-const indicadores = [
-  {
-    nome: INDICADORES.LEITOS,
-    unidade: 'leitos',
-    medicoes: [
-      { ano: 2023, semestre: 2, valor: 280 },
-      { ano: 2024, semestre: 2, valor: 312 },
-      { ano: 2025, semestre: 2, valor: 350 },
-    ],
-  },
-  {
-    nome: INDICADORES.VISITANTES,
-    unidade: 'visitantes',
-    medicoes: [
-      { ano: 2020, semestre: 2, valor: 1100 },
-      { ano: 2021, semestre: 2, valor: 1900 },
-      { ano: 2022, semestre: 2, valor: 2450 },
-      { ano: 2023, semestre: 2, valor: 3600 },
-      { ano: 2024, semestre: 2, valor: 4400 },
-      { ano: 2025, semestre: 2, valor: 5200 },
-    ],
-  },
-  {
-    nome: INDICADORES.EMPRESAS,
-    unidade: 'empresas',
-    medicoes: [
-      { ano: 2024, semestre: 2, valor: 104 },
-      { ano: 2025, semestre: 2, valor: 120 },
-    ],
-  },
-  {
-    nome: INDICADORES.EMPREGOS,
-    unidade: 'empregos',
-    medicoes: [
-      { ano: 2024, semestre: 2, valor: 760 },
-      { ano: 2025, semestre: 2, valor: 840 },
-    ],
-  },
-]
+const indicadores = ORDEM_DASHBOARD.map((nome) =>
+  mockIndicadores.find((indicador) => indicador.nome === nome),
+)
+const [leitos, visitantes, empresas] = indicadores
 
 describe('GraficoSerieHistorica', () => {
   it('renderiza o gráfico com visitantes selecionado por padrão', () => {
@@ -88,7 +54,7 @@ describe('GraficoSerieHistorica', () => {
       screen.getByRole('combobox', {
         name: 'Indicador da série histórica',
       }),
-    ).toHaveValue(INDICADORES.VISITANTES)
+    ).toHaveValue(String(visitantes.id))
   })
 
   it('mostra os períodos das medições do indicador selecionado', () => {
@@ -135,11 +101,11 @@ describe('GraficoSerieHistorica', () => {
 
     fireEvent.change(seletor, {
       target: {
-        value: INDICADORES.LEITOS,
+        value: String(leitos.id),
       },
     })
 
-    expect(seletor).toHaveValue(INDICADORES.LEITOS)
+    expect(seletor).toHaveValue(String(leitos.id))
 
     expect(
       screen.getByText('Evolução do número de leitos'),
@@ -159,7 +125,7 @@ describe('GraficoSerieHistorica', () => {
 
     fireEvent.change(seletor, {
       target: {
-        value: INDICADORES.LEITOS,
+        value: String(leitos.id),
       },
     })
 
@@ -173,34 +139,9 @@ describe('GraficoSerieHistorica', () => {
   })
 
   it('exibe apenas indicadores que possuem histórico', () => {
-    const indicadoresSemHistorico = [
-      {
-        nome: INDICADORES.LEITOS,
-        unidade: 'leitos',
-        medicoes: [
-          { ano: 2024, semestre: 2, valor: 312 },
-        ],
-      },
-      {
-        nome: INDICADORES.VISITANTES,
-        unidade: 'visitantes',
-        medicoes: [
-          { ano: 2024, semestre: 2, valor: 4400 },
-        ],
-      },
-      {
-        nome: INDICADORES.EMPRESAS,
-        unidade: 'empresas',
-        medicoes: [],
-      },
-      {
-        nome: INDICADORES.EMPREGOS,
-        unidade: 'empregos',
-        medicoes: [
-          { ano: 2024, semestre: 2, valor: 760 },
-        ],
-      },
-    ]
+    const indicadoresSemHistorico = indicadores.map((indicador) =>
+      indicador.id === empresas.id ? { ...indicador, medicoes: [] } : indicador,
+    )
 
     render(
       <GraficoSerieHistorica
@@ -210,25 +151,25 @@ describe('GraficoSerieHistorica', () => {
 
     expect(
       screen.getByRole('option', {
-        name: 'Leitos',
+        name: 'Número de leitos',
       }),
     ).toBeInTheDocument()
 
     expect(
       screen.getByRole('option', {
-        name: 'Visitantes',
+        name: 'Fluxo de visitantes',
       }),
     ).toBeInTheDocument()
 
     expect(
       screen.queryByRole('option', {
-        name: 'Empresas',
+        name: 'Número de empresas',
       }),
     ).not.toBeInTheDocument()
 
     expect(
       screen.getByRole('option', {
-        name: 'Empregos',
+        name: 'Empregos no setor',
       }),
     ).toBeInTheDocument()
   })
@@ -297,8 +238,7 @@ describe('GraficoSerieHistorica', () => {
   it('mantém a linha visível quando todos os valores são iguais', () => {
     const indicadoresComValoresIguais = [
       {
-        nome: INDICADORES.VISITANTES,
-        unidade: 'visitantes',
+        ...visitantes,
         medicoes: [
           { ano: 2024, semestre: 2, valor: 120 },
           { ano: 2025, semestre: 2, valor: 120 },
@@ -348,7 +288,7 @@ describe('GraficoSerieHistorica', () => {
 
     fireEvent.change(
       screen.getByRole('combobox', { name: 'Indicador da série histórica' }),
-      { target: { value: INDICADORES.LEITOS } },
+      { target: { value: String(leitos.id) } },
     )
 
     const tabelaDeLeitos = screen.getByRole('table', {

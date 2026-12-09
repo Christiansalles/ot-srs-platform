@@ -1,4 +1,4 @@
-import { useId, useMemo, useState } from 'react'
+import { useId, useState } from 'react'
 import {
   Area,
   CartesianGrid,
@@ -10,21 +10,10 @@ import {
   YAxis,
 } from 'recharts'
 
-import { INDICADORES, ORDEM_DASHBOARD } from '../../config/indicadores'
+import { INDICADORES } from '../../config/indicadores'
 import { formatarValor } from '../../utils/formatarValor'
 
 import './GraficoSerieHistorica.css'
-
-function nomeAbreviado(nome) {
-  const nomes = {
-    [INDICADORES.LEITOS]: 'Leitos',
-    [INDICADORES.VISITANTES]: 'Visitantes',
-    [INDICADORES.EMPRESAS]: 'Empresas',
-    [INDICADORES.EMPREGOS]: 'Empregos',
-  }
-
-  return nomes[nome] ?? nome
-}
 
 function tituloDoIndicador(nome) {
   const titulos = {
@@ -74,46 +63,18 @@ function GraficoSerieHistorica({
   const idLinha = `${idBase}linha`
   const idArea = `${idBase}area`
 
-  const [indicadorSelecionado, setIndicadorSelecionado] = useState(
-    INDICADORES.VISITANTES,
-  )
+  const [idSelecionado, setIdSelecionado] = useState(null)
 
-  const indicadoresComHistorico = useMemo(
-    () =>
-      ORDEM_DASHBOARD
-        .map((nome) =>
-          indicadores.find(
-            (indicador) => indicador.nome === nome,
-          ),
-        )
-        .filter(
-          (indicador) =>
-            indicador?.medicoes?.length > 0,
-        ),
-    [indicadores],
-  )
+  const indicadoresComHistorico = indicadores.filter((indicador) => indicador.medicoes?.length > 0)
+  const serieSelecionada = indicadoresComHistorico.find((indicador) =>
+    idSelecionado === null ? indicador.nome === INDICADORES.VISITANTES : indicador.id === idSelecionado,
+  ) ?? indicadoresComHistorico[0]
 
-  const nomeSelecionado = indicadoresComHistorico.some(
-    (indicador) => indicador.nome === indicadorSelecionado,
-  )
-    ? indicadorSelecionado
-    : indicadoresComHistorico[0]?.nome
-
-  const serieSelecionada = indicadoresComHistorico.find(
-    (indicador) => indicador.nome === nomeSelecionado,
-  )
-
-  const unidadeSelecionada = serieSelecionada?.unidade
-
-  const dados = useMemo(
-    () =>
-      (serieSelecionada?.medicoes ?? []).map((medicao) => ({
-        periodo: `${medicao.ano}/${medicao.semestre}`,
-        valor: medicao.valor,
-        unidade: unidadeSelecionada,
-      })),
-    [serieSelecionada, unidadeSelecionada],
-  )
+  const dados = (serieSelecionada?.medicoes ?? []).map((medicao) => ({
+    periodo: `${medicao.ano}/${medicao.semestre}`,
+    valor: medicao.valor,
+    unidade: serieSelecionada.unidade,
+  }))
 
   const tituloGrafico = serieSelecionada
     ? tituloDoIndicador(serieSelecionada.nome)
@@ -139,17 +100,17 @@ function GraficoSerieHistorica({
           <label className="grafico-serie__seletor">
             <select
               aria-label="Indicador da série histórica"
-              value={nomeSelecionado}
-              onChange={(event) =>
-                setIndicadorSelecionado(event.target.value)
+              value={serieSelecionada.id}
+              onChange={(evento) =>
+                setIdSelecionado(Number(evento.target.value))
               }
             >
               {indicadoresComHistorico.map((indicador) => (
                 <option
-                  key={indicador.nome}
-                  value={indicador.nome}
+                  key={indicador.id}
+                  value={indicador.id}
                 >
-                  {nomeAbreviado(indicador.nome)}
+                  {indicador.nome}
                 </option>
               ))}
             </select>
