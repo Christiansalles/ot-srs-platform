@@ -33,3 +33,23 @@ for (const largura of [320, 360, 390, 412, 1280]) {
     }
   });
 }
+
+test('o comparativo anual exibe os sete nomes completos sem cortar os rótulos', async ({ page }) => {
+  await page.goto('/dashboard');
+  const cards = page.getByRole('region', { name: 'Indicadores turísticos' }).getByRole('heading');
+  const area = page.getByRole('region', { name: 'Área de rolagem do comparativo anual' });
+
+  await expect(cards).toHaveCount(7);
+  for (const nome of await cards.allTextContents()) {
+    const rotulo = area.getByText(nome, { exact: true });
+    await expect(rotulo).toBeVisible();
+    await rotulo.evaluate((elemento) => elemento.scrollIntoView({ block: 'nearest', inline: 'center' }));
+    expect(await rotulo.evaluate((elemento) => {
+      const rotuloCompleto = elemento.parentElement;
+      const limites = rotuloCompleto.parentElement.getBoundingClientRect();
+      const janela = rotuloCompleto.closest('.grafico-comparativo__rolagem').getBoundingClientRect();
+      return limites.left >= janela.left - 1 && limites.right <= janela.right + 1
+        && rotuloCompleto.scrollHeight <= limites.height + 1;
+    })).toBe(true);
+  }
+});
