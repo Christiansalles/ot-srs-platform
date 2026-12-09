@@ -12,7 +12,7 @@ Abertos na pilha da versão final:
 |---|---|
 | #353 | Retira a busca e o Visualizar do contrato e do mock, e registra o escopo final em `decisoes.md` |
 | #354 | README final e índice da documentação (#333) |
-| este | Este registro |
+| #355 | Este registro |
 
 Ficaram de fora, por decisão do grupo: a busca e o Visualizar em relatórios (#322, #327, #329), o manual do painel (#324, #331) e o guia separado dos dados da carga (#326). A página do Cadastur entrou sem o teste de ponta a ponta próprio (#330); ela foi conferida à mão abaixo.
 
