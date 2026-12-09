@@ -356,8 +356,16 @@ describe('DashboardPage', () => {
     ).toBeInTheDocument()
 
     expect(
-      within(comparativo).getByText('Variação das 4 dimensões-chave'),
+      within(comparativo).getByText('Variação dos indicadores turísticos'),
     ).toBeInTheDocument()
+
+    const tabela = within(comparativo).getByRole('table', { name: 'Dados do comparativo anual' })
+    const nomes = within(tabela).getAllByRole('rowheader').map((celula) => celula.textContent)
+    const cards = within(screen.getByRole('region', { name: 'Indicadores turísticos' }))
+      .getAllByRole('heading')
+      .map((card) => card.textContent)
+    expect(nomes).toHaveLength(7)
+    expect(nomes).toEqual(cards)
   })
 
   it('consulta a API com os filtros presentes na URL', async () => {
