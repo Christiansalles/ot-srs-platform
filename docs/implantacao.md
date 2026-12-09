@@ -111,7 +111,13 @@ O que vale saber sobre a conta do `.env`:
 
 O sistema sobe com os indicadores e os dois relatórios em PDF que o grupo montou a partir dos protótipos, porque os dados oficiais da SMCELT não estavam disponíveis durante a disciplina. Todos estão marcados como ilustrativos, com a fonte.
 
-Como a carga inicial roda a cada início da API, ela recoloca esses dados se tiverem sido apagados e deixa os dois relatórios ilustrativos publicados de novo, mesmo que alguém os tenha despublicado. Como trocar esses valores pelos oficiais está em [dados da carga](dados-da-carga.md).
+Como a carga inicial roda a cada início da API, ela recoloca esses dados se tiverem sido apagados e deixa os dois relatórios ilustrativos publicados de novo, mesmo que alguém os tenha despublicado.
+
+Os valores ficam em `backend/prisma/dados/` (`hospedagem.json`, `turismo.json` e `participacao.json`, com a `fonte` de cada dado; os PDFs e o cadastro deles em `relatorios/`). Para trocar pelos oficiais:
+
+- **Medições:** pelo painel, como administrador. Despublique a medição, edite o valor e publique de novo. A carga inicial não sobrescreve uma medição que já existe, então o valor oficial fica.
+- **Período novo:** cadastre a medição pelo painel e publique. Não é preciso mexer nos arquivos.
+- **Relatórios ilustrativos:** para tirá-los de vez, apague as duas entradas de `backend/prisma/dados/relatorios/relatorios.json`, suba com `docker compose up --build -d` e despublique os dois no painel. Sem isso, eles voltam publicados a cada início.
 
 ## 7. Backup
 
