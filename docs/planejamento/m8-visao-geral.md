@@ -2,6 +2,8 @@
 
 # Milestone 8: visão geral do grupo
 
+> **O que mudou depois do planejamento.** Em 03/12 o professor trocou a apresentação ao vivo de 04/12 por um vídeo público, enviado pelo Teams até 10/12, e o prazo do milestone passou para 10/12. Ficaram de fora o manual do painel (#324, #331), o guia separado dos dados da carga (#326) e o extra de busca e Visualizar em relatórios (#322, #327, #329), cujo contrato foi retirado. A página do Cadastur e da FNRH entrou (#328). O plano abaixo é o original, de 18/11; as decisões finais estão em [decisoes.md](../projeto/decisoes.md).
+
 **Entrega:** sexta, 27/11. **Apresentação final:** sexta, 04/12.
 **Tema do professor:** Manutenção (*Maintenance*), o último milestone.
 **Meta:** 100% do projeto, ou seja, as entregas E1 a E20 prontas. No M8 fecha a **E20** (versão final empacotada, com documentação e manual do painel), prometida desde o relatório do M6.
