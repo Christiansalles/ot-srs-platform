@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 
 import { mockIndicadores } from '../mocks/dados'
+import { montarCards } from '../utils/montarCards'
 import { INDICADORES } from '../config/indicadores'
 import {
   montarComparativoAnual,
@@ -16,20 +17,25 @@ function indicador(nome, medicoes, unidade = 'un') {
   }
 }
 
+const indicadoresDosCards = montarCards(mockIndicadores)
+
 describe('montarComparativoAnual', () => {
-  it('monta o comparativo para os quatro indicadores configurados', () => {
-    const dados = montarComparativoAnual(mockIndicadores)
+  it('monta o comparativo na ordem dos sete indicadores recebidos', () => {
+    const dados = montarComparativoAnual(indicadoresDosCards)
 
     expect(dados.map((item) => item.nome)).toEqual([
       INDICADORES.LEITOS,
       INDICADORES.VISITANTES,
       INDICADORES.EMPRESAS,
       INDICADORES.EMPREGOS,
+      'Gasto médio do turista',
+      'Taxa de ocupação',
+      'Tempo médio de permanência',
     ])
   })
 
   it('usa os dois anos mais recentes de cada indicador', () => {
-    const dados = montarComparativoAnual(mockIndicadores)
+    const dados = montarComparativoAnual(indicadoresDosCards)
 
     dados.forEach((item) => {
       expect(item.anoAnterior).toBe(2024)
@@ -38,7 +44,7 @@ describe('montarComparativoAnual', () => {
   })
 
   it('mantém os valores reais dos dois anos', () => {
-    const dados = montarComparativoAnual(mockIndicadores)
+    const dados = montarComparativoAnual(indicadoresDosCards)
 
     expect(dados).toEqual(
       expect.arrayContaining([
@@ -67,13 +73,13 @@ describe('montarComparativoAnual', () => {
   })
 
   it('usa o ano anterior como índice 100', () => {
-    const dados = montarComparativoAnual(mockIndicadores)
+    const dados = montarComparativoAnual(indicadoresDosCards)
 
-    expect(dados.every((item) => item.anterior === 100)).toBe(true)
+    expect(dados.filter((item) => item.valorAnterior !== null).every((item) => item.anterior === 100)).toBe(true)
   })
 
   it('calcula o índice do ano atual em relação ao anterior', () => {
-    const dados = montarComparativoAnual(mockIndicadores)
+    const dados = montarComparativoAnual(indicadoresDosCards)
 
     const leitos = dados.find(
       (item) => item.nome === INDICADORES.LEITOS,
@@ -97,37 +103,43 @@ describe('montarComparativoAnual', () => {
     expect(empregos.atual).toBeCloseTo(110.53, 2)
   })
 
-  it('ignora indicadores que não fazem parte do comparativo anual', () => {
+  it('calcula o índice de um indicador novo quando os dois anos têm medições', () => {
     const dados = montarComparativoAnual([
-      indicador(
-        INDICADORES.PARTICIPACAO,
-        [
-          { ano: 2024, semestre: 2, valor: 40 },
-          { ano: 2025, semestre: 2, valor: 60 },
-        ],
-        '%',
-      ),
-      indicador(
-        'Taxa de ocupação',
-        [
-          { ano: 2024, semestre: 2, valor: 60 },
-          { ano: 2025, semestre: 2, valor: 68 },
-        ],
-        '%',
-      ),
+      indicador('Taxa de ocupação', [
+        { ano: 2024, semestre: 2, valor: 60 },
+        { ano: 2025, semestre: 2, valor: 68 },
+      ], '%'),
     ])
 
-    expect(dados).toEqual([])
+    expect(dados[0]).toMatchObject({
+      nome: 'Taxa de ocupação',
+      valorAnterior: 60,
+      valorAtual: 68,
+      anterior: 100,
+      atual: expect.closeTo(113.33, 2),
+    })
   })
 
-  it('ignora indicadores que possuem apenas um ano', () => {
+  it('mostra a medição disponível dos indicadores com um único ano', () => {
+    const dados = montarComparativoAnual(indicadoresDosCards)
+    const semComparacao = dados.filter((item) => item.valorAnterior === null)
+
+    expect(semComparacao.map(({ nome, valorAtual, anterior, atual }) => [nome, valorAtual, anterior, atual])).toEqual([
+      ['Gasto médio do turista', 350, null, null],
+      ['Taxa de ocupação', 68, null, null],
+      ['Tempo médio de permanência', 2.8, null, null],
+    ])
+  })
+
+  it('mantém a medição anterior igual a zero sem calcular índices', () => {
     const dados = montarComparativoAnual([
       indicador(INDICADORES.LEITOS, [
+        { ano: 2024, semestre: 2, valor: 0 },
         { ano: 2025, semestre: 2, valor: 350 },
       ]),
     ])
 
-    expect(dados).toEqual([])
+    expect(dados[0]).toMatchObject({ valorAnterior: 0, valorAtual: 350, anterior: null, atual: null })
   })
 
   it('funciona quando as medições chegam fora de ordem', () => {
@@ -270,7 +282,7 @@ describe('montarComparativoAnual', () => {
     )
   })
 
-  it('ignora o indicador quando não existe o semestre correspondente no ano anterior', () => {
+  it('mostra o valor atual quando não existe o semestre correspondente no ano anterior', () => {
     const dados = montarComparativoAnual(
       [
         indicador(INDICADORES.LEITOS, [
@@ -284,6 +296,11 @@ describe('montarComparativoAnual', () => {
       },
     )
 
-    expect(dados).toEqual([])
+    expect(dados[0]).toMatchObject({
+      valorAnterior: null,
+      valorAtual: 350,
+      anterior: null,
+      atual: null,
+    })
   })
 })

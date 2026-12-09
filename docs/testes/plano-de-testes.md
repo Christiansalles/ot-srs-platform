@@ -24,6 +24,8 @@ Cada pessoa revisa os casos da própria área (coluna "Revisa os casos" do [rod�
 
 **Integração, #245 (15/11):** com todos os PRs do M7 na `develop` (`230fa3d`), o E2E do job `compose` passou inteiro: 114 casos, nenhuma falha, nenhum `test.fixme` e 14 pulados por tamanho de tela, cada um com o motivo no `test.skip`. Os roteiros manuais com a API real (cadastrar, duplicada, publicar, ver no dashboard, despublicar; subir PDF, publicar, baixar; criar um editor, entrar, desativar) passaram sem bug novo. Veja o [registro da integração](integracao-m7.md).
 
+**Integração do M8, #334 (09/12):** com as correções do M8 na `develop` (`db500c8`), o E2E do job `compose` passou inteiro: 119 casos, nenhuma falha, nenhum `test.fixme` e 19 pulados por tamanho de tela (os cinco novos são o teste do Dashboard no celular da #344, em cinco larguras). Os mesmos roteiros manuais do M7, com a API real, passaram sem bug novo, e a página do Cadastur e da FNRH foi conferida à mão. Veja o [registro da integração do M8](integracao-m8.md).
+
 O que cada nível **não** faz:
 
 - Teste de unidade e de API não abre o navegador. Se o bug só aparece na tela, ele vira caso E2E.
@@ -138,6 +140,20 @@ Coluna **Nível:** `E2E` (Playwright), `API` (Jest e Supertest), `A11y` (axe ou 
 
 Para abrir o sistema no celular, o front precisa ser construído apontando para o IP do computador (`VITE_API_URL=http://<ip-do-computador>:3000 docker compose -p ot-e2e up --build -d`), e o celular abre `http://<ip-do-computador>:8080`.
 
+**Execução parcial da #320, Samuel (21/11/2026):** Galaxy A26 5G, Samsung Browser 31.0.0.81, com o frontend na `develop` em `1d2247b` e a API real pela rede local. Resultados informados por Samuel durante o teste no aparelho.
+
+| Verificação | Resultado |
+|---|---|
+| Abrir a Home pela rede local | Carregou |
+| Abrir Dashboard pelo menu e arrastar horizontalmente | A página desloca para uma área vazia à direita, bug [#344](https://github.com/Christiansalles/ot-srs-platform/issues/344), com [foto do aparelho](../evidencias/issue-344/README.md) |
+| Baixar e abrir um PDF em Relatórios | Funcionou |
+| Entrar no painel e cadastrar uma medição de 2031 | Exibiu "Medição cadastrada como rascunho", ano confirmado por Samuel |
+| Menu de Indicadores e filtros | Funcionaram |
+| Coluna Indicador fixa durante a rolagem horizontal da tabela | Permaneceu fixa e visível, confirmado por Samuel |
+| Segundo aparelho, Giovana | Pendente |
+
+A execução continua aberta. Os resultados confirmados acima registram observações no aparelho real, e a #344 segue para a triagem #323.
+
 ## Critério de pronto
 
 Os testes do M7 contam como prontos quando:
@@ -197,16 +213,20 @@ npm run test:cobertura
 
 Os dois scripts rodam `jest --runInBand --coverage` e `vitest run --coverage` (este com o `@vitest/coverage-v8`). O resumo aparece no terminal, e o relatório detalhado fica em `backend/coverage/` e `frontend/coverage/`: abra o `lcov-report/index.html` (backend) ou o `index.html` (frontend) no navegador. As pastas `coverage/` estão no `.gitignore`.
 
+O CI roda esses mesmos scripts no lugar de `npm test`: o total de cada parte aparece no "Summary" da execução, e as pastas `coverage/` ficam nos artefatos `cobertura-backend` e `cobertura-frontend`.
+
 ### Linha de base
 
-Medida em 03/11/2026, na `develop` em `1a288ce`, com o banco recém-criado pelo `db:setup`:
+Medida em 03/11/2026, na `develop` em `1a288ce`, e de novo no fim do M7, em 15/11/2026, na `main` entregue (`be59bd3`), as duas com o banco recém-criado pelo `db:setup`:
 
-| Parte | Linhas | Instruções | Ramos | Funções |
-|---|---|---|---|---|
-| Backend (Jest, 231 testes) | 94,81% | 90,32% | 84,23% | 92,59% |
-| Frontend (Vitest, 319 testes) | 94,28% | 91,25% | 87,66% | 95,13% |
+| Parte | Medição | Testes | Linhas | Instruções | Ramos | Funções |
+|---|---|---|---|---|---|---|
+| Backend (Jest) | 03/11, `1a288ce` | 231 | 94,81% | 90,32% | 84,23% | 92,59% |
+| Backend (Jest) | 15/11, `be59bd3` | 303 | 95,26% | 91,20% | 85,90% | 93,79% |
+| Frontend (Vitest) | 03/11, `1a288ce` | 319 | 94,28% | 91,25% | 87,66% | 95,13% |
+| Frontend (Vitest) | 15/11, `be59bd3` | 385 | 95,02% | 91,92% | 87,06% | 95,46% |
 
-Meça de novo no fim do M7 e anote aqui, ao lado.
+A cobertura de linhas subiu nas duas partes, então o critério 7 de [pronto](#critério-de-pronto) foi atendido. No frontend, a de ramos caiu 0,6 ponto, mas continua acima de 87%. O extrato completo do M7 (saída das ferramentas, resumos em JSON, prints do HTML e o PDF para o arquivo do milestone) está em [cobertura/m7/](cobertura/m7/README.md).
 
 ## Auditoria de acessibilidade
 

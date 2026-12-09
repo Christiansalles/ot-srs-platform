@@ -30,6 +30,11 @@ import './DashboardPage.css'
 const NOTA_DISTRIBUICAO =
   'Metodologia: Mapeamento contínuo SMCELT & COMTUR Santa Rita do Sapucaí'
 
+function seriesDosCards(cards, indicadores) {
+  const indicadoresPorId = new Map(indicadores.map((indicador) => [indicador.id, indicador]))
+  return cards.map((card) => indicadoresPorId.get(card.id)).filter(Boolean)
+}
+
 function combinarIndicadores(indicadores) {
   const agrupados = new Map()
 
@@ -136,11 +141,11 @@ function DashboardPage() {
         setEstado({
           status: 'ready',
           cards,
-          indicadores,
+          seriesHistoricas: seriesDosCards(cards, indicadores),
           atualizadoEm: formatarData(atualizacao?.atualizado_em),
           distribuicao: montarDistribuicao(indicadores),
           ano: periodoMaisRecente(indicadores)?.ano,
-          comparativoAnual: montarComparativoAnual(indicadoresComparativo, {
+          comparativoAnual: montarComparativoAnual(seriesDosCards(cards, indicadoresComparativo), {
             ano: anoFiltro,
             semestre: semestreFiltro,
           }),
@@ -155,7 +160,7 @@ function DashboardPage() {
     }
   }, [setorFiltro, anoFiltro, semestreFiltro])
 
-  const { status, cards, indicadores, atualizadoEm, distribuicao, ano, comparativoAnual } = estado
+  const { status, cards, seriesHistoricas, atualizadoEm, distribuicao, ano, comparativoAnual } = estado
 
   return (
     <div className="dashboard">
@@ -214,17 +219,15 @@ function DashboardPage() {
               ))}
             </section>
 
-            {indicadores && (
-              <section
-                className="dashboard__chart"
-                aria-label="Gráfico de série histórica"
-              >
-                <GraficoSerieHistorica
-                  indicadores={indicadores}
-                  subtitulo="Série histórica observada no município"
-                />
-              </section>
-            )}
+            <section
+              className="dashboard__chart"
+              aria-label="Gráfico de série histórica"
+            >
+              <GraficoSerieHistorica
+                indicadores={seriesHistoricas}
+                subtitulo="Série histórica observada no município"
+              />
+            </section>
             <div className="dashboard__graficos">
               <GraficoDistribuicaoSetor
                 dados={distribuicao}

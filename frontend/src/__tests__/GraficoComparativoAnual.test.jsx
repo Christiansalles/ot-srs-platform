@@ -4,6 +4,7 @@ import { describe, expect, it, vi } from 'vitest'
 
 import GraficoComparativoAnual from '../components/GraficoComparativoAnual/GraficoComparativoAnual'
 import { mockIndicadores } from '../mocks/dados'
+import { montarCards } from '../utils/montarCards'
 import { montarComparativoAnual } from '../utils/montarComparativoAnual'
 import { formatarValor } from '../utils/formatarValor'
 import { INDICADORES } from '../config/indicadores'
@@ -27,7 +28,7 @@ vi.mock('recharts', async (importOriginal) => {
 // O texto do gráfico se repete na tabela de dados para o leitor de tela; aqui interessa o desenho.
 const FORA_DA_TABELA = { ignore: 'script, style, table *' }
 
-const dadosDoMock = montarComparativoAnual(mockIndicadores)
+const dadosDoMock = montarComparativoAnual(montarCards(mockIndicadores))
 
 function renderizar(props = {}) {
   return render(
@@ -61,7 +62,7 @@ describe('GraficoComparativoAnual', () => {
     renderizar()
 
     expect(
-      screen.getByText('Variação das 4 dimensões-chave'),
+      screen.getByText('Variação dos indicadores turísticos'),
     ).toBeInTheDocument()
   })
 
@@ -72,19 +73,21 @@ describe('GraficoComparativoAnual', () => {
     expect(screen.getByText('2025', FORA_DA_TABELA)).toBeInTheDocument()
   })
 
-  it('mostra os quatro indicadores do comparativo', () => {
+  it('mostra os sete indicadores com seus nomes completos no gráfico', () => {
     renderizar()
 
-    expect(screen.getByText('Leitos')).toBeInTheDocument()
-    expect(screen.getByText('Visitantes')).toBeInTheDocument()
-    expect(screen.getByText('Empresas')).toBeInTheDocument()
-    expect(screen.getByText('Empregos')).toBeInTheDocument()
+    for (const { nome } of dadosDoMock) {
+      expect(screen.getByText(nome, FORA_DA_TABELA)).toBeInTheDocument()
+    }
   })
 
-  it('desenha duas barras para cada indicador', () => {
+  it('desenha barras apenas quando existem dados suficientes para comparar', () => {
     const { container } = renderizar()
 
     expect(barras(container)).toHaveLength(8)
+    for (const valor of ['R$ 350', '68%', '2,8 dias']) {
+      expect(screen.getByText(`${valor} · Sem comparação`)).toBeInTheDocument()
+    }
   })
 
   it('mostra mensagem de sem dados quando a lista está vazia', () => {
@@ -124,6 +127,7 @@ describe('GraficoComparativoAnual', () => {
   it('usa os dados informados mesmo quando são diferentes do mock', () => {
     const dados = [
       {
+        id: 1,
         nome: INDICADORES.LEITOS,
         unidade: 'leitos',
         anoAnterior: 2024,
@@ -137,12 +141,12 @@ describe('GraficoComparativoAnual', () => {
 
     renderizar({ dados })
 
-    expect(screen.getByText('Leitos')).toBeInTheDocument()
+    expect(screen.getByText('Número de leitos', FORA_DA_TABELA)).toBeInTheDocument()
 
     expect(screen.getByText('2024', FORA_DA_TABELA)).toBeInTheDocument()
     expect(screen.getByText('2025', FORA_DA_TABELA)).toBeInTheDocument()
 
-    expect(screen.queryByText('Visitantes')).not.toBeInTheDocument()
+    expect(screen.queryByText('Fluxo de visitantes', FORA_DA_TABELA)).not.toBeInTheDocument()
   })
 
   it('dá nome ao gráfico e repete os valores numa tabela para o leitor de tela', () => {
@@ -161,7 +165,7 @@ describe('GraficoComparativoAnual', () => {
     for (const item of dadosDoMock) {
       const linha = within(tabela).getByRole('row', { name: new RegExp(`^${item.nome}`) })
       expect(within(linha).getAllByRole('cell').map((celula) => celula.textContent)).toEqual([
-        formatarValor(item.valorAnterior, item.unidade),
+        item.valorAnterior === null ? 'Sem medição' : formatarValor(item.valorAnterior, item.unidade),
         formatarValor(item.valorAtual, item.unidade),
       ])
     }

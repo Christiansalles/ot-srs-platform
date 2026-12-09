@@ -142,6 +142,33 @@ describe('DashboardPage', () => {
     expect(within(card).getByText('12,2%')).toBeInTheDocument()
   })
 
+  it('oferece os sete indicadores dos cards com os nomes e as medições da carga', async () => {
+    renderDashboard()
+
+    const seletor = await screen.findByRole('combobox', { name: 'Indicador da série histórica' })
+    const cards = within(screen.getByRole('region', { name: 'Indicadores turísticos' }))
+      .getAllByRole('heading')
+      .map((card) => card.textContent)
+    const opcoes = within(seletor).getAllByRole('option')
+
+    expect(opcoes).toHaveLength(7)
+    expect(opcoes.map((opcao) => opcao.textContent)).toEqual(cards)
+
+    for (const [nome, valor] of [
+      ['Gasto médio do turista', 'R$ 350'],
+      ['Taxa de ocupação', '68%'],
+      ['Tempo médio de permanência', '2,8 dias'],
+    ]) {
+      const opcao = within(seletor).getByRole('option', { name: nome, exact: true })
+      fireEvent.change(seletor, { target: { value: opcao.value } })
+
+      const tabela = screen.getByRole('table', { name: `Dados do gráfico: Evolução: ${nome}` })
+      expect(within(tabela).getAllByRole('row')).toHaveLength(2)
+      expect(within(tabela).getByRole('rowheader', { name: '2025/2' })).toBeInTheDocument()
+      expect(within(tabela).getByRole('cell', { name: valor })).toBeInTheDocument()
+    }
+  })
+
   it('usa no gráfico a série do indicador com o mesmo id do primeiro card', async () => {
     stubApi({
       destaques: [destaque(2, 'Taxa de ocupação'), destaque(1, 'Número de leitos')],
@@ -329,8 +356,16 @@ describe('DashboardPage', () => {
     ).toBeInTheDocument()
 
     expect(
-      within(comparativo).getByText('Variação das 4 dimensões-chave'),
+      within(comparativo).getByText('Variação dos indicadores turísticos'),
     ).toBeInTheDocument()
+
+    const tabela = within(comparativo).getByRole('table', { name: 'Dados do comparativo anual' })
+    const nomes = within(tabela).getAllByRole('rowheader').map((celula) => celula.textContent)
+    const cards = within(screen.getByRole('region', { name: 'Indicadores turísticos' }))
+      .getAllByRole('heading')
+      .map((card) => card.textContent)
+    expect(nomes).toHaveLength(7)
+    expect(nomes).toEqual(cards)
   })
 
   it('consulta a API com os filtros presentes na URL', async () => {

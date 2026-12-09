@@ -1,6 +1,12 @@
 # Documentação
 
-Comece pelo [escopo](projeto/escopo.md) e pelas [decisões](projeto/decisoes.md). Para programar, use o [contrato da API](contrato-api.md) e o [fluxo de trabalho](fluxo-de-trabalho.md).
+Comece pelo [escopo](projeto/escopo.md) e pelas [decisões](projeto/decisoes.md). Para instalar num servidor, siga o [guia de implantação](implantacao.md). Para programar, use o [contrato da API](contrato-api.md) e o [fluxo de trabalho](fluxo-de-trabalho.md).
+
+## Para instalar e manter
+
+| Arquivo | O que tem |
+|---|---|
+| [implantacao.md](implantacao.md) | Subir num servidor, trocar as senhas de desenvolvimento, primeiro administrador, dados ilustrativos e como trocá-los pelos oficiais, backup, restauração e atualização. |
 
 ## Para programar
 
@@ -28,8 +34,12 @@ Comece pelo [escopo](projeto/escopo.md) e pelas [decisões](projeto/decisoes.md)
 
 | Arquivo | O que tem |
 |---|---|
-| [planejamento/](planejamento/README.md) | Visões gerais dos milestones IV a VI e o backlog do VII e do VIII. |
-| [testes/plano-de-testes.md](testes/plano-de-testes.md) | Plano de testes do M7: níveis, rodízio, casos `CT-xx`, critério de pronto, bugs e cobertura. |
+| [planejamento/](planejamento/README.md) | Visões gerais dos milestones IV a VIII e o backlog do VII e do VIII. |
+| [testes/plano-de-testes.md](testes/plano-de-testes.md) | Plano de testes: níveis, rodízio, casos `CT-xx`, critério de pronto, bugs e cobertura. |
+| [testes/integracao-m7.md](testes/integracao-m7.md) | Conferência da integração do M7: E2E no CI e roteiros manuais com a API real. |
+| [testes/integracao-m8.md](testes/integracao-m8.md) | Conferência da integração do M8, antes da `v1.0.0`: E2E no CI, roteiros manuais e a página do Cadastur. |
+| [testes/validacao-portal.md](testes/validacao-portal.md) | Validação dos testes de ponta a ponta do portal público com a API real. |
+| [testes/cobertura/](testes/cobertura/m7/README.md) | Extrato da cobertura de testes do backend e do frontend no M7. |
 | [evidencias/](evidencias/README.md) | Prints e conferências de cada PR, com índice por milestone. |
 | [milestones/](milestones/) | Relatórios entregues em cada milestone (PDF). |
 
